@@ -1,7 +1,6 @@
 using MelonLoader;
 using System;
 using System.ComponentModel;
-using UIExpansionKit.API;
 using UnityEngine;
 
 namespace BetterScrollFlight
@@ -81,16 +80,9 @@ namespace BetterScrollFlight
             ResetOnExitFlight = ms_resetOnExitFlightEntry.Value;
             SpeedScale        = Math.Clamp(ms_speedScaleEntry.Value, 0.1f, MaxMultiplier);
 
-            var updateModKeyVisibility = ExpansionKitApi.RegisterSettingsVisibilityCallback(
-                ms_modKeyEntry, () => RequireModifier);
-
             ms_enabledEntry.OnEntryValueChanged.Subscribe((_, val) => Enabled = val);
             ms_showHudEntry.OnEntryValueChanged.Subscribe((_, val) => ShowHud = val);
-            ms_requireModifierEntry.OnEntryValueChanged.Subscribe((_, val) =>
-            {
-                RequireModifier = val;
-                updateModKeyVisibility();
-            });
+            ms_requireModifierEntry.OnEntryValueChanged.Subscribe((_, val) => RequireModifier = val);
             ms_resetOnExitFlightEntry.OnEntryValueChanged.Subscribe((_, val) => ResetOnExitFlight = val);
         }
 

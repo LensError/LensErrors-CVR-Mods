@@ -129,6 +129,12 @@ namespace ExternalTTS
             NotifyChanged();
         }
 
+        public static void SetFallbackToSystem(bool value)
+        {
+            if (_entryFallbackToSystem != null) _entryFallbackToSystem.Value = value;
+            NotifyChanged();
+        }
+
         public static void SetFishUseCloud(bool value)
         {
             if (_entryFishUseCloud != null) _entryFishUseCloud.Value = value;

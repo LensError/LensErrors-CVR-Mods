@@ -47,6 +47,7 @@ namespace ExternalTTS.Services
 
         private static List<string> _availableVoices = new List<string>(DefaultVoices);
         public static IReadOnlyList<string> AvailableVoices => _availableVoices;
+        public static event Action OnVoicesUpdated;
 
         public static string GetActiveVoiceString()
         {
@@ -165,6 +166,7 @@ namespace ExternalTTS.Services
                 if (list.Count > 0)
                 {
                     _availableVoices = list;
+                    OnVoicesUpdated?.Invoke();
                 }
             }
             catch

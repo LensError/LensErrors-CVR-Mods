@@ -25,7 +25,7 @@
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(CVRPath)/ChilloutVR_Data/Managed/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private><SpecificVersion>false</SpecificVersion></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(CVRPath)/ChilloutVR_Data/Managed/Newtonsoft.Json.dll</HintPath><Private>false</Private><SpecificVersion>false</SpecificVersion></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(CVRPath)/ChilloutVR_Data/Managed/Assembly-CSharp.dll</HintPath><Private>false</Private><SpecificVersion>false</SpecificVersion></Reference>
-    <Reference Include="BTKUILib"><HintPath>$(CVRPath)/Mods/BTKUILib.dll</HintPath><Private>false</Private><SpecificVersion>false</SpecificVersion></Reference>
+    <Reference Include="LumenicMenu"><HintPath>$(CVRPath)/Mods/LumenicMenu.dll</HintPath><Private>false</Private><SpecificVersion>false</SpecificVersion></Reference>
   </ItemGroup>
 
   <ItemGroup>

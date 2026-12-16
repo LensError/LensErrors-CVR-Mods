@@ -354,7 +354,9 @@ namespace FPVDrone
         private void GetPitchRollAngles(out float currentPitch, out float currentRoll)
         {
             Vector3 localUp = Quaternion.Inverse(Rotation) * Vector3.up;
-            currentPitch = Mathf.Atan2(localUp.z, localUp.y) * Mathf.Rad2Deg;
+            // Unity left-handed (+X right, +Y up, +Z forward):
+            // +X pitch (nose down) tilts local +Y toward world +Z, so localUp.z is negative.
+            currentPitch = Mathf.Atan2(-localUp.z, localUp.y) * Mathf.Rad2Deg;
             currentRoll = Mathf.Atan2(-localUp.x, localUp.y) * Mathf.Rad2Deg;
         }
 
@@ -377,16 +379,26 @@ namespace FPVDrone
 
                 if (sticksNeutral)
                 {
+                    Vector2 horizVel = new Vector2(LinearVelocity.x, LinearVelocity.z);
                     if (!_isPosHolding2D)
                     {
-                        _targetHoldPos2D = new Vector2(Position.x, Position.z);
-                        _isPosHolding2D = true;
+                        // Brake to a near-stop before latching the hold point so the quad stops on a dime without rubber-banding
+                        if (horizVel.sqrMagnitude < 0.12f)
+                        {
+                            _targetHoldPos2D = new Vector2(Position.x, Position.z);
+                            _isPosHolding2D = true;
+                        }
                     }
 
-                    Vector2 currentPos2D = new Vector2(Position.x, Position.z);
-                    Vector2 posError = _targetHoldPos2D - currentPos2D;
-                    Vector2 targetVel2D = Vector2.ClampMagnitude(posError * 2.2f, 4.5f);
-                    Vector2 velError = targetVel2D - new Vector2(LinearVelocity.x, LinearVelocity.z);
+                    Vector2 targetVel2D = Vector2.zero;
+                    if (_isPosHolding2D)
+                    {
+                        Vector2 currentPos2D = new Vector2(Position.x, Position.z);
+                        Vector2 posError = _targetHoldPos2D - currentPos2D;
+                        targetVel2D = Vector2.ClampMagnitude(posError * 3.4f, 6.0f);
+                    }
+
+                    Vector2 velError = targetVel2D - horizVel;
 
                     Vector3 forwardFlat = Vector3.ProjectOnPlane(Rotation * Vector3.forward, Vector3.up).normalized;
                     Vector3 rightFlat = Vector3.ProjectOnPlane(Rotation * Vector3.right, Vector3.up).normalized;
@@ -394,19 +406,22 @@ namespace FPVDrone
                     float fwdVelErr = Vector2.Dot(velError, new Vector2(forwardFlat.x, forwardFlat.z));
                     float rgtVelErr = Vector2.Dot(velError, new Vector2(rightFlat.x, rightFlat.z));
 
-                    targetPitchAngle = Mathf.Clamp(fwdVelErr * 4.0f, -22.0f, 22.0f);
-                    targetRollAngle = Mathf.Clamp(rgtVelErr * 4.0f, -22.0f, 22.0f);
+                    // Physically exact horizontal acceleration -> tilt angle: theta = atan(a / g)
+                    float targetAccFwd = fwdVelErr * 6.0f;
+                    float targetAccRgt = rgtVelErr * 6.0f;
+                    targetPitchAngle = Mathf.Clamp(Mathf.Atan2(targetAccFwd, 9.81f) * Mathf.Rad2Deg, -32.0f, 32.0f);
+                    targetRollAngle = Mathf.Clamp(Mathf.Atan2(targetAccRgt, 9.81f) * Mathf.Rad2Deg, -32.0f, 32.0f);
                 }
                 else
                 {
                     _isPosHolding2D = false;
-                    targetPitchAngle = pitchStick * 25.0f;
-                    targetRollAngle = rollStick * 25.0f;
+                    targetPitchAngle = pitchStick * 30.0f;
+                    targetRollAngle = rollStick * 30.0f;
                 }
 
-                float kLevel = 8.5f;
-                cmdPitchRate = Mathf.Clamp((targetPitchAngle - currentPitch) * kLevel, -350.0f, 350.0f);
-                cmdRollRate = Mathf.Clamp((targetRollAngle - currentRoll) * kLevel, -350.0f, 350.0f);
+                float kLevel = 12.0f;
+                cmdPitchRate = Mathf.Clamp((targetPitchAngle - currentPitch) * kLevel, -420.0f, 420.0f);
+                cmdRollRate = Mathf.Clamp((targetRollAngle - currentRoll) * kLevel, -420.0f, 420.0f);
             }
             else if (isAngle)
             {
@@ -591,7 +606,7 @@ namespace FPVDrone
                         _isAltitudeHolding = true;
                     }
                     float altError = _targetHoldAltitude - Position.y;
-                    targetClimbSpeed = Mathf.Clamp(altError * 2.5f, -3.5f, 3.5f);
+                    targetClimbSpeed = Mathf.Clamp(altError * 3.8f, -4.0f, 4.0f);
                 }
                 else
                 {
@@ -603,7 +618,7 @@ namespace FPVDrone
                 }
 
                 float vyError = targetClimbSpeed - LinearVelocity.y;
-                float targetAccY = vyError * 5.5f + 9.81f;
+                float targetAccY = vyError * 8.5f + 9.81f;
 
                 Vector3 quadUp = Rotation * Vector3.up;
                 float cosTilt = Mathf.Max(0.35f, quadUp.y);

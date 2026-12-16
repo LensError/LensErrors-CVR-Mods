@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using ABI.CCK.Components;
 using ABI_RC.Core.Player;
 using UnityEngine;
@@ -14,6 +15,30 @@ namespace FPVDrone
     {
         public const float MinSizeMm = 65f;
         public const float MaxSizeMm = 400f;
+
+        private static readonly Action<CVRSpawnable> LegacyForceUpdate = ResolveLegacyForceUpdate();
+
+        private static Action<CVRSpawnable> ResolveLegacyForceUpdate()
+        {
+            MethodInfo method = typeof(CVRSpawnable).GetMethod(
+                "ForceUpdate",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null,
+                Type.EmptyTypes,
+                null);
+            if (method == null)
+                return null;
+
+            return (Action<CVRSpawnable>)Delegate.CreateDelegate(typeof(Action<CVRSpawnable>), method);
+        }
+
+        private static void ForceUpdateIfAvailable(CVRSpawnable spawnable)
+        {
+            if (spawnable != null)
+            {
+                LegacyForceUpdate?.Invoke(spawnable);
+            }
+        }
 
         private CVRSpawnable _bound;
         private Rigidbody _rb;
@@ -219,7 +244,7 @@ namespace FPVDrone
             {
                 if (_idxArmed >= 0) _bound.SetValue(_idxArmed, 0f);
                 if (_idxThrottle >= 0) _bound.SetValue(_idxThrottle, 0f);
-                _bound.ForceUpdate();
+                ForceUpdateIfAvailable(_bound);
             }
             catch { }
 
@@ -354,7 +379,7 @@ namespace FPVDrone
 
             if (isArmed || transformChanged || valueChanged)
             {
-                _bound.ForceUpdate();
+                ForceUpdateIfAvailable(_bound);
             }
 
             return true;
