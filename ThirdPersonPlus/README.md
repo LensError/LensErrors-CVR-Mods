@@ -20,7 +20,7 @@ Desktop third-person overhaul for ChilloutVR: free-orbit camera, over-the-should
 | **Scroll-to-toggle third person** | Scroll, with the modifier key held |
 
 ## Settings
-Configured in the **Mods** hub of LumenicMenu, or in the **LensError's Mods** page of the Quick Menu when Lumenic is not installed. Every control has a tooltip.
+Configured in the **Mods** hub of [LumenicMenu](https://github.com/LensError/Lumenic-CVR-Menu), or in the **LensError's Mods** page of the Quick Menu when LumenicMenu is not installed.
 
 | Setting | Default | Description |
 |---|---|---|
@@ -45,4 +45,4 @@ Configured in the **Mods** hub of LumenicMenu, or in the **LensError's Mods** pa
 | Remove first-person view limits | Off | Opens the first-person look range to 360 degrees, can tangle with free orbit |
 
 ## Notes
-- LumenicMenu is optional. Without it the settings live in the Quick Menu.
+- [LumenicMenu](https://github.com/LensError/Lumenic-CVR-Menu) is optional. Without it the settings live in the Quick Menu.
