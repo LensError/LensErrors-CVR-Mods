@@ -1,0 +1,24 @@
+{
+  "_id": -1,
+  "name": "ThirdPersonPlus",
+  "modversion": "0.1.0",
+  "gameversion": "2026.4.0",
+  "loaderversion": "0.7.2",
+  "modtype": "Mod",
+  "author": "LensError",
+  "description": "Desktop third-person overhaul: free-orbit camera while walking (your avatar turns toward your movement), Left/Center/Right/Front camera positions cycled with Ctrl+Y, damped camera motion with speed pull-back and FOV, Ctrl+T and middle-click zoom shortcuts, and a true 1:1 desktop head. Desktop only. More info: [GitHub README](https://github.com/LensError/LensErrors-CVR-Mods/blob/main/ThirdPersonPlus/README.md).",
+  "searchtags": [
+    "thirdperson",
+    "third person",
+    "camera",
+    "orbit",
+    "desktop",
+    "head",
+    "shoulder"
+  ],
+  "requirements": [],
+  "downloadlink": "https://github.com/LensError/lenserrors-cvr-mods/releases/latest/download/ThirdPersonPlus.dll",
+  "sourcelink": "https://github.com/LensError/LensErrors-CVR-Mods/tree/main/ThirdPersonPlus",
+  "changelog": "Initial release",
+  "embedcolor": "#321D71"
+}
