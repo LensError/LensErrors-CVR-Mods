@@ -4,7 +4,7 @@ using ThirdPersonPlus;
 using ThirdPersonPlus.UI;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(ThirdPersonPlusMod), "ThirdPersonPlus", "0.1.1", "LensError")]
+[assembly: MelonInfo(typeof(ThirdPersonPlusMod), "ThirdPersonPlus", "0.1.0", "LensError")]
 [assembly: MelonGame(null, "ChilloutVR")]
 [assembly: MelonOptionalDependencies("LumenicMenu")]
 

@@ -1,7 +1,7 @@
 {
   "_id": 302,
   "name": "ThirdPersonPlus",
-  "modversion": "0.1.1",
+  "modversion": "0.1.0",
   "gameversion": "2026.4.0",
   "loaderversion": "0.7.2",
   "modtype": "Mod",
@@ -19,6 +19,6 @@
   "requirements": [],
   "downloadlink": "https://github.com/LensError/lenserrors-cvr-mods/releases/latest/download/ThirdPersonPlus.dll",
   "sourcelink": "https://github.com/LensError/LensErrors-CVR-Mods/tree/main/ThirdPersonPlus",
-  "changelog": "Fix startup crash on ChilloutVR build 27539698+ after IKSystem._desktopLookAtTarget removal.",
+  "changelog": "Initial release",
   "embedcolor": "#321D71"
 }
