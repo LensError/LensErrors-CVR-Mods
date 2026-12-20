@@ -29,8 +29,6 @@ namespace ThirdPersonPlus
         public static AccessTools.FieldRef<BetterCharacterLook, Vector2> UpDownRange;
         public static AccessTools.FieldRef<ControllerRay, Pickupable> Grabbed;
         public static AccessTools.FieldRef<IKSystem, LookAtIK> IkLookAt;
-        public static AccessTools.FieldRef<IKSystem, Transform> IkRig;
-        public static AccessTools.FieldRef<IKSystem, Transform> IkLookTarget;
         public static Action<BetterCharacterLook, bool> SetHeadTurn;
 
         public static bool Ready { get; private set; }
@@ -63,8 +61,6 @@ namespace ThirdPersonPlus
                 Grabbed = AccessTools.FieldRefAccess<ControllerRay, Pickupable>("grabbedObject");
 
                 IkLookAt = AccessTools.FieldRefAccess<IKSystem, LookAtIK>("_lookAtIk");
-                IkRig = AccessTools.FieldRefAccess<IKSystem, Transform>("_desktopCameraRig");
-                IkLookTarget = AccessTools.FieldRefAccess<IKSystem, Transform>("_desktopLookAtTarget");
 
                 var setter = AccessTools.PropertySetter(t, nameof(BetterCharacterLook.IndependentHeadTurn));
                 if (setter == null)

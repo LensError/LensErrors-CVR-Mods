@@ -137,18 +137,17 @@ namespace ThirdPersonPlus
                 return true;
             }
 
-            var rig = Game.IkRig(ik);
+            // Same origin the game uses: it aims at head position plus a unit direction.
             var lookAt = Game.IkLookAt(ik);
-            var lookTarget = Game.IkLookTarget(ik);
-            if (rig == null || lookAt == null || lookTarget == null)
+            var headBone = lookAt == null ? null : lookAt.solver.head;
+            if (headBone == null || headBone.transform == null)
                 return true;
 
-            Vector3 pos = rig.position;
-            if (!TryGetLookDirection(lookAt.solver.IKPosition - pos, out Vector3 dir))
+            Vector3 origin = headBone.transform.position;
+            if (!TryGetLookDirection(lookAt.solver.IKPosition - origin, out Vector3 dir))
                 return true;
 
-            float dist = Mathf.Max(1f, (lookTarget.position - pos).magnitude);
-            lookAt.solver.IKPosition = pos + dir * dist;
+            lookAt.solver.IKPosition = origin + dir;
             return false;
         }
 
