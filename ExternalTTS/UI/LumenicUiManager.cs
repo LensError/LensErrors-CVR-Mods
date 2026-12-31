@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using ExternalTTS.Services;
 using LumenicMenu.Api;
@@ -7,7 +8,55 @@ using MelonLoader;
 
 namespace ExternalTTS.UI
 {
+    /// <summary>
+    /// Soft-dependency facade for LumenicMenu. Must not declare any LumenicMenu types in fields
+    /// or signatures so Mono can JIT callers when LumenicMenu.dll is not installed.
+    /// </summary>
     internal static class LumenicUiManager
+    {
+        private static bool _initialized;
+
+        public static bool TryInitialize()
+        {
+            if (_initialized) return true;
+            if (!MelonBase.RegisteredMelons.Any(m => m.Info.Name == "LumenicMenu"))
+                return false;
+
+            try
+            {
+                _initialized = TryInitializeImpl();
+                return _initialized;
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning($"[ExternalTTS] LumenicMenu integration failed, falling back to BTKUILib: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static void Unregister()
+        {
+            if (!_initialized) return;
+            _initialized = false;
+
+            try
+            {
+                UnregisterImpl();
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning($"[ExternalTTS] Failed to unregister LumenicMenu UI: {ex.Message}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryInitializeImpl() => LumenicUiImpl.TryInitialize();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void UnregisterImpl() => LumenicUiImpl.Unregister();
+    }
+
+    internal static class LumenicUiImpl
     {
         private const string ModId = "com.lenserror.externaltts";
 
@@ -20,50 +69,40 @@ namespace ExternalTTS.UI
         private static string _kokoroEndpointDraft = string.Empty;
         private static string _kokoroCustomBlendDraft = string.Empty;
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool TryInitialize()
         {
             if (_initialized) return true;
 
-            try
+            if (LumenicApi.ApiVersion < 1 || !LumenicApi.IsQuickMenuActive)
             {
-                if (LumenicApi.ApiVersion < 1 || !LumenicApi.IsQuickMenuActive)
-                {
-                    return false;
-                }
-
-                SyncDraftsFromSettings();
-
-                _tab = LumenicApi.RegisterQuickMenuHubEntry(
-                    hubId: LumenicHubs.Mods,
-                    hubOptions: null,
-                    modId: ModId,
-                    entry: new ExtHubEntryOptions
-                    {
-                        Id = "main",
-                        Title = "ExternalTTS",
-                        Subtitle = "Fish Audio & Kokoro TTS",
-                        Icon = "record_voice_over",
-                        BadgeText = () => Settings.Enabled ? "ON" : null,
-                        Priority = 20
-                    },
-                    build: BuildPage);
-
-                Settings.OnSettingsChanged += OnSettingsChanged;
-                KokoroClient.OnVoicesUpdated += OnVoicesUpdated;
-
-                _initialized = true;
-                MelonLogger.Msg("[ExternalTTS] Registered Quick Menu UI in LumenicMenu shared Mods hub.");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Warning($"[ExternalTTS] LumenicMenu integration failed, falling back to BTKUILib: {ex.Message}");
                 return false;
             }
+
+            SyncDraftsFromSettings();
+
+            _tab = LumenicApi.RegisterQuickMenuHubEntry(
+                hubId: LumenicHubs.Mods,
+                hubOptions: null,
+                modId: ModId,
+                entry: new ExtHubEntryOptions
+                {
+                    Id = "main",
+                    Title = "ExternalTTS",
+                    Subtitle = "Fish Audio & Kokoro TTS",
+                    Icon = "record_voice_over",
+                    BadgeText = () => Settings.Enabled ? "ON" : null,
+                    Priority = 20
+                },
+                build: BuildPage);
+
+            Settings.OnSettingsChanged += OnSettingsChanged;
+            KokoroClient.OnVoicesUpdated += OnVoicesUpdated;
+
+            _initialized = true;
+            MelonLogger.Msg("[ExternalTTS] Registered Quick Menu UI in LumenicMenu shared Mods hub.");
+            return true;
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Unregister()
         {
             if (!_initialized) return;
@@ -72,16 +111,9 @@ namespace ExternalTTS.UI
             Settings.OnSettingsChanged -= OnSettingsChanged;
             KokoroClient.OnVoicesUpdated -= OnVoicesUpdated;
 
-            try
-            {
-                _tab?.Dispose();
-                _tab = null;
-                LumenicApi.UnregisterMod(ModId);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Warning($"[ExternalTTS] Failed to unregister LumenicMenu UI: {ex.Message}");
-            }
+            _tab?.Dispose();
+            _tab = null;
+            LumenicApi.UnregisterMod(ModId);
         }
 
         private static void OnSettingsChanged()

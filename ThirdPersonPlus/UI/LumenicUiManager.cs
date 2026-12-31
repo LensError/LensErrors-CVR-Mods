@@ -1,45 +1,29 @@
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using LumenicMenu.Api;
 using MelonLoader;
 
 namespace ThirdPersonPlus.UI
 {
+    /// <summary>
+    /// Soft-dependency facade for LumenicMenu. Must not declare any LumenicMenu types in fields
+    /// or signatures so Mono can JIT callers when LumenicMenu.dll is not installed.
+    /// </summary>
     internal static class LumenicUiManager
     {
-        const string ModId = "com.lenserror.thirdpersonplus";
-
-        static ExtTabHandle _tab;
         static bool _initialized;
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool TryInitialize()
         {
             if (_initialized) return true;
+            if (!MelonBase.RegisteredMelons.Any(m => m.Info.Name == "LumenicMenu"))
+                return false;
 
             try
             {
-                if (LumenicApi.ApiVersion < 1 || !LumenicApi.IsQuickMenuActive)
-                    return false;
-
-                _tab = LumenicApi.RegisterQuickMenuHubEntry(
-                    hubId: LumenicHubs.Mods,
-                    hubOptions: null,
-                    modId: ModId,
-                    entry: new ExtHubEntryOptions
-                    {
-                        Id = "main",
-                        Title = "ThirdPersonPlus",
-                        Subtitle = "Camera, orbit and head",
-                        Icon = "videocam",
-                        BadgeText = () => Settings.Enabled ? "ON" : null,
-                        Priority = 30
-                    },
-                    build: BuildPage);
-
-                Settings.OnChanged += OnSettingsChanged;
-                _initialized = true;
-                return true;
+                _initialized = TryInitializeImpl();
+                return _initialized;
             }
             catch (Exception ex)
             {
@@ -48,23 +32,71 @@ namespace ThirdPersonPlus.UI
             }
         }
 
+        public static void Unregister()
+        {
+            if (!_initialized) return;
+            _initialized = false;
+
+            try
+            {
+                UnregisterImpl();
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning($"[ThirdPersonPlus] Failed to unregister LumenicMenu UI: {ex.Message}");
+            }
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool TryInitializeImpl() => LumenicUiImpl.TryInitialize();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void UnregisterImpl() => LumenicUiImpl.Unregister();
+    }
+
+    internal static class LumenicUiImpl
+    {
+        const string ModId = "com.lenserror.thirdpersonplus";
+
+        static ExtTabHandle _tab;
+        static bool _initialized;
+
+        public static bool TryInitialize()
+        {
+            if (_initialized) return true;
+
+            if (LumenicApi.ApiVersion < 1 || !LumenicApi.IsQuickMenuActive)
+                return false;
+
+            _tab = LumenicApi.RegisterQuickMenuHubEntry(
+                hubId: LumenicHubs.Mods,
+                hubOptions: null,
+                modId: ModId,
+                entry: new ExtHubEntryOptions
+                {
+                    Id = "main",
+                    Title = "ThirdPersonPlus",
+                    Subtitle = "Camera, orbit and head",
+                    Icon = "videocam",
+                    BadgeText = () => Settings.Enabled ? "ON" : null,
+                    Priority = 30
+                },
+                build: BuildPage);
+
+            Settings.OnChanged += OnSettingsChanged;
+            _initialized = true;
+            return true;
+        }
+
         public static void Unregister()
         {
             if (!_initialized) return;
             _initialized = false;
             Settings.OnChanged -= OnSettingsChanged;
 
-            try
-            {
-                _tab?.Dispose();
-                _tab = null;
-                LumenicApi.UnregisterMod(ModId);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Warning($"[ThirdPersonPlus] Failed to unregister LumenicMenu UI: {ex.Message}");
-            }
+            _tab?.Dispose();
+            _tab = null;
+            LumenicApi.UnregisterMod(ModId);
         }
 
         static void OnSettingsChanged() => _tab?.MarkDirty();
